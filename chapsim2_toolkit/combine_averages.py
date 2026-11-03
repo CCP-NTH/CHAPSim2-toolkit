@@ -29,7 +29,7 @@ beside the originals with 'combined' where the step usually is
 
 Usage:
     chapsim2-combine CASE [--tier tsp_avg|t_avg] [--tol-mean 0.05] [--tol-stress 0.1]
-                     [--first-start STEP] [--Re RE] [--check-only]
+                     [--range START [END]] [--first-start STEP] [--Re RE] [--check-only]
 """
 
 import argparse
@@ -165,6 +165,9 @@ def main(argv=None):
     parser.add_argument('--tol-stress', type=float, default=0.10,
                         help='largest scatter and drift of the Reynolds stresses, as a fraction of '
                              'the largest normal stress (default 0.1)')
+    parser.add_argument('--range', type=int, nargs='+', metavar='STEP',
+                        help='START [END]: only the windows lying within steps START-END, '
+                             'or from START to the last file (default all)')
     parser.add_argument('--first-start', type=int,
                         help='step the first window began at; without it the first file only '
                              'marks where the second window starts')
@@ -175,15 +178,21 @@ def main(argv=None):
     xdmf_dir = ut.resolve_case_dirs(args.case)['xdmf']
     flow = find_windows(xdmf_dir, args.tier, 'flow')
     steps = list(flow)
-    if args.first_start is not None and steps and args.first_start < steps[0]:
-        starts = [args.first_start] + steps[:-1]
-    else:
-        starts = [None] + steps[:-1]
-        if steps:
-            print(f'Window ending {steps[0]} left out: its start is unknown (give --first-start).')
-    windows = [(start, end) for start, end in zip(starts, steps) if start is not None]
+    first_start = args.first_start if args.first_start is not None and steps and args.first_start < steps[0] else None
+    if args.range and len(args.range) > 2:
+        parser.error('--range takes a start step and, optionally, an end step.')
+    lo, hi = (args.range + [math.inf])[:2] if args.range else (-math.inf, math.inf)
+    windows = []
+    for start, end in zip([first_start] + steps[:-1], steps):
+        if not (lo <= (end if start is None else start) and end <= hi):
+            continue
+        if start is None:
+            print(f'Window ending {end} left out: its start is unknown (give --first-start).')
+            continue
+        windows.append((start, end))
     if len(windows) < 2:
-        print(f'Need at least two {args.tier} windows with known starts in {xdmf_dir}; found {len(windows)}.')
+        where = f' within steps {lo}-{hi}' if args.range else ''
+        print(f'Need at least two {args.tier} windows with known starts{where} in {xdmf_dir}; found {len(windows)}.')
         return 1
 
     case_params = ma.read_case_parameters(ut.resolve_case_dirs(args.case)['case']) or {}

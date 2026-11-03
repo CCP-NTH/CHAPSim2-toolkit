@@ -105,3 +105,16 @@ def test_a_drift_in_wall_friction_alone_fails():
         scatter, drift = ca.convergence({name: np.stack([q[name] for q in loaded]) for name in loaded[0]}, windows)
         assert drift["u_tau"] > 0.05, "u_tau drifts by ~4% a window"
         assert max(drift[name] for name in drift if name != 'u_tau') < 0.05, 'U and R alone would pass'
+
+
+def test_a_range_limits_the_windows_combined():
+    rng = np.random.default_rng(3)
+    with tempfile.TemporaryDirectory() as case:
+        for step in [1000, 2000, 3000, 4000, 5000]:
+            write_window(case, step, window_fields(rng))
+        status, printed = run(case, '--range', '2000', '4000')
+        assert status == 0 and 'Converged over 2000-4000 (2 windows' in printed, printed
+        with open(os.path.join(case, '2_visu', 'domain1_tsp_avg_combined_windows.txt')) as f:
+            assert f.read().split('\n')[1:3] == ['  2000 3000 1000', '  3000 4000 1000']
+        status, printed = run(case, '--range', '3000')
+        assert status == 0 and 'Converged over 3000-5000 (2 windows' in printed, 'no end: to the last file'
