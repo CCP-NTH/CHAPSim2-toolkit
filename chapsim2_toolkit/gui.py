@@ -1955,6 +1955,7 @@ class SliceTab(CaseConsumer, ConsoleConsumer, ttk.Frame):
                             arr, coord1, coord2, axis_labels, vn,
                             cmap=cmap, vmin=vmin, vmax=vmax, symmetric=symmetric,
                             slice_info=slice_info, display=False,
+                            smooth_point_data=vn in interp_vars,
                         )
                         figs.append(fig)
                     fig = figs[-1] if figs else None
@@ -1978,7 +1979,8 @@ class SliceTab(CaseConsumer, ConsoleConsumer, ttk.Frame):
             filetypes=[('PNG', '*.png'), ('PDF', '*.pdf'), ('SVG', '*.svg')],
         )
         if path:
-            self._current_fig.savefig(path, dpi=300, bbox_inches='tight')
+            # The same resolution slice.py saves at, so the two give the same file.
+            self._current_fig.savefig(path, dpi=1000, bbox_inches='tight')
             self._log(f'Saved to {path}')
 
 
