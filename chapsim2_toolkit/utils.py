@@ -702,7 +702,7 @@ def visu_catalogue(path, group='flow'):
             continue
         stem = name[:-len('.xdmf')]
         tail = stem.rsplit('_', 1)[-1]
-        if not tail.isdigit():
+        if not (tail.isdigit() or tail == 'combined'):     # 'combined': see combine_averages
             continue
         if '_slices_visu_' in stem:
             if stem.startswith(prefixes['inst']):
@@ -716,7 +716,8 @@ def visu_catalogue(path, group='flow'):
                 break
     if 'inst' in found:
         found.setdefault('2d_slice', set()).update(found['inst'])
-    return {k: sorted(v, key=int) for k, v in found.items() if v}
+    return {k: sorted(v, key=lambda t: (not t.isdigit(), int(t) if t.isdigit() else 0))
+            for k, v in found.items() if v}
 
 
 def find_available_timesteps(path):
@@ -737,9 +738,9 @@ def find_available_timesteps(path):
         if not fname.endswith('.xdmf') or '_grid_' in fname or '_grids_' in fname:
             continue
         tail = fname[:-len('.xdmf')].rsplit('_', 1)[-1]
-        if tail.isdigit():
+        if tail.isdigit() or tail == 'combined':     # 'combined': see combine_averages
             steps.add(tail)
-    return sorted(steps, key=int)
+    return sorted(steps, key=lambda t: (not t.isdigit(), int(t) if t.isdigit() else 0))
 
 
 # =====================================================================================================================================================

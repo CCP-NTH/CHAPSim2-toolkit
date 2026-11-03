@@ -57,6 +57,7 @@ chapsim2-monitor = "chapsim2_toolkit.monitor_points:main"
 chapsim2-mesh = "chapsim2_toolkit.mesh_analysis:main"
 chapsim2-quickstats = "chapsim2_toolkit.quick_turb_stats:main"
 chapsim2-gui = "chapsim2_toolkit.gui:main"
+chapsim2-combine = "chapsim2_toolkit.combine_averages:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "chapsim2_toolkit.__version__" }

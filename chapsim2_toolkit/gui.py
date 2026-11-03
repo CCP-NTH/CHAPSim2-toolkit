@@ -929,7 +929,8 @@ class TurbStatsTab(CaseConsumer, ConsoleConsumer, ttk.Frame):
                 text='No CHAPSim2 cases found here (looked for 2_visu/).', foreground='orange')
             return
 
-        steps = sorted({t for _, ss, _ in cases for t in ss}, key=int)
+        steps = sorted({t for _, ss, _ in cases for t in ss},
+                       key=lambda t: (not t.isdigit(), int(t) if t.isdigit() else 0))
         shown = ', '.join(steps[:8]) + ('…' if len(steps) > 8 else '')
         self._scan_lbl.configure(
             text=f'{len(cases)} case(s): ' + ', '.join(n for n, _, _ in cases[:4])
