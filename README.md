@@ -129,6 +129,7 @@ Use `python -m chapsim2_toolkit.<script>` for running scripts separately (if ins
 | Slices | `chapsim2-slice` | 2D maps of any output field |
 | Monitors | `chapsim2-monitor` | Bulk and probe-point histories |
 | Mesh analysis | `chapsim2-mesh` | Resolution check of an `input_chapsim.ini` |
+| Shift inflow iterations | `chapsim2-shift FOLDER --shift -100000` | Renames turbulence-generator inflow files (`domain1_outlet1_qx_110000.bin` → `…_10000.bin`), listing the renames and asking first |
 | Combine averages | `chapsim2-combine CASE` | Checks a case's t_avg/tsp_avg window averages agree and do not drift, then combines them into a `combined` timestep (`--check-only` to just report) |
 | 3D visualisation | `python -m chapsim2_toolkit.turb_visu` | Slices, isosurfaces and volume rendering (PyVista) |
 | Thermal boundary conditions | `python -m chapsim2_toolkit.thermal_BC_calc` | Grashof number to wall ΔT or heat flux; fluid property tables |
